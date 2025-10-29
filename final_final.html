@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Log Book</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #d1fae5;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--bg) 0%, #f9fafb 100%);
+            border-bottom: 3px solid var(--primary);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px var(--shadow);
+            border-radius: 0 0 16px 16px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px var(--shadow-lg);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .card {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px var(--shadow-lg);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .alert-success {
+            background: var(--primary-light);
+            border-left: 4px solid var(--success);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg);
+            border-radius: 16px;
+            padding: 35px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: var(--danger);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .reading-input {
+            width: 100px;
+            padding: 8px;
+            text-align: center;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-open {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-silenced {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-reason {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-resolved {
+            background: var(--primary-light);
+            color: #065f46;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            max-width: 420px;
+            z-index: 2000;
+            animation: slideInRight 0.4s ease;
+            border-left: 5px solid var(--danger);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(450px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 5px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: var(--text-light);
+        }
+
+        .tab:hover {
+            background: #f3f4f6;
+            color: var(--text);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .icon {
+            font-size: 16px;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .table-card:hover {
+            box-shadow: 0 6px 16px var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .table-card h3 {
+            color: var(--text);
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .table-card p {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-bar input {
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .guided-row {
+            background: var(--primary-light);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .report-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .report-control-group {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-area, .print-area * {
+                visibility: visible;
+            }
+            .print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .page-break {
+                page-break-after: always;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            table {
+                font-size: 12px;
+            }
+            th, td {
+                padding: 10px;
+            }
+            .report-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><span class="icon">📋</span> Daily Log Book</h1>
+            <div class="button-group">
+                <button class="btn btn-primary" id="chooseFolderBtn"><span class="icon">📁</span> Choose Folder</button>
+                <button class="btn btn-secondary" id="helpBtn"><span class="icon">❓</span> Help</button>
+            </div>
+        </div>
+        <div id="folderStatus" class="alert alert-warning hidden">
+            <span>⚠️ No folder selected. Please choose a folder to get started.</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="tables"><span class="icon">📊</span> Tables</button>
+            <button class="tab" data-tab="parameters"><span class="icon">⚙️</span> Parameters</button>
+            <button class="tab" data-tab="alerts"><span class="icon">🔔</span> Alerts</button>
+            <button class="tab" data-tab="reports"><span class="icon">📈</span> Reports</button>
+        </div>
+
+        <div id="tablesTab" class="tab-content">
+            <div class="card">
+                <div class="card-title"><span class="icon">📊</span> Tables</div>
+                <div class="search-bar">
+                    <input type="date" id="dateSearch" placeholder="Search by date...">
+                    <button class="btn btn-secondary" id="searchDateBtn"><span class="icon">🔍</span> Search</button>
+                    <button class="btn btn-secondary" id="clearSearchBtn"><span class="icon">🔄</span> Clear</button>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="createTableBtn"><span class="icon">➕</span> Create New Table</button>
+                    <button class="btn btn-primary" id="addRowGuidedBtn"><span class="icon">🎯</span> Add Row (Guided)</button>
+                </div>
+                <div id="tablesList" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <div id="parametersTab" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title"><span class="icon">⚙️</span> Parameter Manager</div>
+                <button class="btn btn-primary" id="addParameterBtn"><span class="icon">➕</span> Add Parameter</button>
+                <table id="parametersTable" style="margin-top: 20px;">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Unit</th>
+                            <th>Low Limit</th>
+                            <th>High Limit</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="alertsTab" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title"><span class="icon">🔔</span> Active Alerts</div>
+                <div class="button-group" style="margin-bottom: 20px;">
+                    <button class="btn btn-secondary btn-small" id="viewHistoryBtn"><span class="icon">📜</span> View History</button>
+                    <button class="btn btn-danger btn-small" id="clearHistoryBtn"><span class="icon">🗑️</span> Clear History</button>
+                </div>
+                <div id="alertsList"></div>
+            </div>
+        </div>
+
+        <div id="reportsTab" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title"><span class="icon">📈</span> Weekly & Monthly Reports</div>
+                
+                <div class="report-controls">
+                    <div class="report-control-group">
+                        <h4 style="margin-bottom: 15px; color: var(--primary);">Weekly Report</h4>
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" id="weeklyStartDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Duration</label>
+                            <select id="weeklyDuration">
+                                <option value="1">1 week</option>
+                                <option value="2">2 weeks</option>
+                                <option value="3">3 weeks</option>
+                                <option value="4">4 weeks</option>
+                                <option value="custom">Custom end date</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="weeklyEndDateGroup" style="display: none;">
+                            <label>End Date</label>
+                            <input type="date" id="weeklyEndDate">
+                        </div>
+                        <button class="btn btn-primary" id="generateWeeklyReport"><span class="icon">📊</span> Generate Weekly Report</button>
+                    </div>
+
+                    <div class="report-control-group">
+                        <h4 style="margin-bottom: 15px; color: var(--primary);">Monthly Report</h4>
+                        <div class="form-group">
+                            <label>Start Month</label>
+                            <input type="month" id="monthlyStartDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Duration</label>
+                            <select id="monthlyDuration">
+                                <option value="1">1 month</option>
+                                <option value="2">2 months</option>
+                                <option value="3">3 months</option>
+                                <option value="6">6 months</option>
+                                <option value="custom">Custom end month</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="monthlyEndDateGroup" style="display: none;">
+                            <label>End Month</label>
+                            <input type="month" id="monthlyEndDate">
+                        </div>
+                        <button class="btn btn-primary" id="generateMonthlyReport"><span class="icon">📊</span> Generate Monthly Report</button>
+                    </div>
+                </div>
+
+                <div id="reportResults" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalContainer"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        class DB {
+            constructor() {
+                this.dbName = 'LogBookDB';
+                this.version = 1;
+            }
+
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.dbName, this.version);
+                    request.onerror = () => reject(request.error);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('handles')) {
+                            db.createObjectStore('handles');
+                        }
+                    };
+                });
+            }
+
+            async save(key, value) {
+                const db = await this.init();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(['handles'], 'readwrite');
+                    const store = tx.objectStore('handles');
+                    const request = store.put(value, key);
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async get(key) {
+                const db = await this.init();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(['handles'], 'readonly');
+                    const store = tx.objectStore('handles');
+                    const request = store.get(key);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+        }
+
+        class LogBookApp {
+            constructor() {
+                this.db = new DB();
+                this.folderHandle = null;
+                this.data = {
+                    meta: { createdAt: new Date().toISOString(), appVersion: '1.2' },
+                    parameters: [],
+                    tables: [],
+                    alerts: [],
+                    alertHistory: [],
+                    savedLocations: []
+                };
+                this.reminderInterval = null;
+                this.currentGuidedTable = null;
+                this.currentGuidedRowIndex = 0;
+                this.selectedReportDate = null;
+                this.init();
+            }
+
+            async init() {
+                this.checkBrowserSupport();
+                this.setupEventListeners();
+                await this.attemptAutoReconnect();
+                this.startReminderTimer();
+                this.renderAll();
+            }
+
+            checkBrowserSupport() {
+                if (!('showDirectoryPicker' in window)) {
+                    this.showAlert('Browser Not Supported', 
+                        'File System Access API is not supported in this browser. Please use Chrome, Edge, or Brave. You can still use Export/Import JSON as a fallback.',
+                        'danger');
+                    document.getElementById('chooseFolderBtn').textContent = '⚠️ Unsupported Browser';
+                }
+            }
+
+            setupEventListeners() {
+                document.getElementById('chooseFolderBtn').addEventListener('click', () => this.chooseFolder());
+                document.getElementById('helpBtn').addEventListener('click', () => this.showHelp());
+                document.getElementById('createTableBtn').addEventListener('click', () => this.showCreateTableModal());
+                document.getElementById('addParameterBtn').addEventListener('click', () => this.showAddParameterModal());
+                document.getElementById('viewHistoryBtn').addEventListener('click', () => this.viewAlertHistory());
+                document.getElementById('clearHistoryBtn').addEventListener('click', () => this.clearAlertHistory());
+                document.getElementById('addRowGuidedBtn').addEventListener('click', () => this.startGuidedAddRow());
+                document.getElementById('searchDateBtn').addEventListener('click', () => this.searchByDate());
+                document.getElementById('clearSearchBtn').addEventListener('click', () => this.clearSearch());
+                document.getElementById('generateWeeklyReport').addEventListener('click', () => this.generateWeeklyReport());
+                document.getElementById('generateMonthlyReport').addEventListener('click', () => this.generateMonthlyReport());
+
+                // Report duration controls
+                document.getElementById('weeklyDuration').addEventListener('change', (e) => {
+                    document.getElementById('weeklyEndDateGroup').style.display = 
+                        e.target.value === 'custom' ? 'block' : 'none';
+                });
+                
+                document.getElementById('monthlyDuration').addEventListener('change', (e) => {
+                    document.getElementById('monthlyEndDateGroup').style.display = 
+                        e.target.value === 'custom' ? 'block' : 'none';
+                });
+
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => this.switchTab(e.target.closest('.tab').dataset.tab));
+                });
+            }
+
+            async attemptAutoReconnect() {
+                try {
+                    const handle = await this.db.get('folderHandle');
+                    if (handle) {
+                        const permission = await handle.queryPermission({ mode: 'readwrite' });
+                        if (permission === 'granted') {
+                            this.folderHandle = handle;
+                            await this.loadData();
+                            this.updateFolderStatus(true);
+                        } else {
+                            const requestPermission = await handle.requestPermission({ mode: 'readwrite' });
+                            if (requestPermission === 'granted') {
+                                this.folderHandle = handle;
+                                await this.loadData();
+                                this.updateFolderStatus(true);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.log('Auto-reconnect failed:', error);
+                    this.updateFolderStatus(false);
+                }
+            }
+
+            async chooseFolder() {
+                try {
+                    const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                    this.folderHandle = handle;
+                    await this.db.save('folderHandle', handle);
+                    await this.loadData();
+                    this.updateFolderStatus(true);
+                    this.renderAll();
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        this.showAlert('Error', 'Failed to select folder: ' + error.message, 'danger');
+                    }
+                }
+            }
+
+            updateFolderStatus(connected) {
+                const status = document.getElementById('folderStatus');
+                if (connected) {
+                    status.className = 'alert alert-success';
+                    status.innerHTML = `<span>✅ Connected to folder: ${this.folderHandle.name}</span>`;
+                    status.classList.remove('hidden');
+                } else {
+                    status.className = 'alert alert-warning';
+                    status.innerHTML = '<span>⚠️ No folder selected. Please choose a folder to get started.</span>';
+                    status.classList.remove('hidden');
+                }
+            }
+
+            async loadData() {
+                try {
+                    const fileHandle = await this.folderHandle.getFileHandle('logbook.json', { create: false });
+                    const file = await fileHandle.getFile();
+                    const text = await file.text();
+                    const loadedData = JSON.parse(text);
+                    this.data = { ...this.data, ...loadedData };
+                    if (!this.data.alertHistory) this.data.alertHistory = [];
+                    if (!this.data.savedLocations) this.data.savedLocations = [];
+                    this.checkOverdueAlerts();
+                } catch (error) {
+                    if (error.name === 'NotFoundError') {
+                        await this.saveData();
+                    } else {
+                        console.error('Error loading data:', error);
+                        this.showAlert('Error', 'Failed to load data. File may be corrupted.', 'danger');
+                    }
+                }
+            }
+
+            async saveData() {
+                if (!this.folderHandle) {
+                    this.showAlert('Error', 'No folder selected', 'danger');
+                    return;
+                }
+                try {
+                    const fileHandle = await this.folderHandle.getFileHandle('logbook.json', { create: true });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(JSON.stringify(this.data, null, 2));
+                    await writable.close();
+                } catch (error) {
+                    this.showAlert('Error', 'Failed to save data: ' + error.message, 'danger');
+                }
+            }
+
+            switchTab(tabName) {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+                document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+                
+                this.renderAll();
+            }
+
+            renderAll() {
+                this.renderParameters();
+                this.renderTables();
+                this.renderAlerts();
+            }
+
+            renderParameters() {
+                const tbody = document.querySelector('#parametersTable tbody');
+                tbody.innerHTML = '';
+                
+                this.data.parameters.forEach(param => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${param.name}</td>
+                        <td>${param.unit}</td>
+                        <td>${param.lowLimit}</td>
+                        <td>${param.highLimit}</td>
+                        <td>
+                            <button class="btn btn-small btn-secondary" onclick="app.editParameter('${param.id}')">
+                                <span class="icon">✏️</span> Edit
+                            </button>
+                            <button class="btn btn-small btn-danger" onclick="app.deleteParameter('${param.id}')">
+                                <span class="icon">🗑️</span> Delete
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            renderTables() {
+                const container = document.getElementById('tablesList');
+                container.innerHTML = '';
+                
+                const searchDate = document.getElementById('dateSearch').value;
+                let tablesToShow = this.data.tables;
+                
+                if (searchDate) {
+                    tablesToShow = this.data.tables.filter(table => {
+                        const tableDate = new Date(table.createdAt).toISOString().split('T')[0];
+                        return tableDate === searchDate;
+                    });
+                }
+                
+                if (tablesToShow.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-light); text-align: center; padding: 20px;">No tables found</p>';
+                    return;
+                }
+                
+                tablesToShow.forEach(table => {
+                    const card = document.createElement('div');
+                    card.className = 'table-card';
+                    card.innerHTML = `
+                        <h3>${table.name} - ${table.designation}</h3>
+                        <p>Created: ${new Date(table.createdAt).toLocaleString()}</p>
+                        <div class="button-group">
+                            <button class="btn btn-small btn-primary" onclick="app.viewTable('${table.id}')">
+                                <span class="icon">👁️</span> View
+                            </button>
+                            <button class="btn btn-small btn-primary" onclick="app.editTableDetails('${table.id}')">
+                                <span class="icon">✏️</span> Edit
+                            </button>
+                            <button class="btn btn-small btn-secondary" onclick="app.exportTableCSV('${table.id}')">
+                                <span class="icon">📥</span> CSV
+                            </button>
+                            <button class="btn btn-small btn-secondary" onclick="app.downloadPDF('${table.id}')">
+                                <span class="icon">📄</span> PDF
+                            </button>
+                            <button class="btn btn-small btn-secondary" onclick="app.printTable('${table.id}')">
+                                <span class="icon">🖨️</span> Print
+                            </button>
+                            <button class="btn btn-small btn-danger" onclick="app.deleteTable('${table.id}')">
+                                <span class="icon">🗑️</span> Delete
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            renderAlerts() {
+                const container = document.getElementById('alertsList');
+                container.innerHTML = '';
+                
+                const activeAlerts = this.data.alerts.filter(a => a.status !== 'resolved');
+                
+                if (activeAlerts.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-light); text-align: center; padding: 20px;">No active alerts</p>';
+                    return;
+                }
+                
+                activeAlerts.forEach(alert => {
+                    const param = this.data.parameters.find(p => p.id === alert.parameterId);
+                    const table = this.data.tables.find(t => t.id === alert.tableId);
+                    
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-danger';
+                    alertDiv.innerHTML = `
+                        <div style="flex: 1;">
+                            <strong>${param?.name || 'Unknown'}</strong> - ${alert.type} alert<br>
+                            <small>Value: ${alert.value} | Table: ${table?.name || 'Unknown'} | Raised: ${new Date(alert.raisedAt).toLocaleString()}</small><br>
+                            <span class="status-badge status-${alert.status}">${alert.status.replace('_', ' ')}</span>
+                            ${alert.reason ? `<p style="margin-top: 5px; font-size: 13px;"><strong>Reason:</strong> ${alert.reason}</p>` : ''}
+                        </div>
+                        <div class="button-group">
+                            ${alert.status === 'open' ? `
+                                <button class="btn btn-small btn-secondary" onclick="app.silenceAlert('${alert.id}')">🔕 Silence</button>
+                                <button class="btn btn-small btn-primary" onclick="app.addAlertReason('${alert.id}')">✍️ Reason</button>
+                                <button class="btn btn-small btn-primary" onclick="app.resolveAlert('${alert.id}')">✅ Resolve</button>
+                            ` : ''}
+                            ${alert.status === 'silenced' ? `
+                                <button class="btn btn-small btn-primary" onclick="app.addAlertReason('${alert.id}')">✍️ Reason</button>
+                                <button class="btn btn-small btn-primary" onclick="app.resolveAlert('${alert.id}')">✅ Resolve</button>
+                            ` : ''}
+                            ${alert.status === 'reason_provided' ? `
+                                <button class="btn btn-small btn-primary" onclick="app.resolveAlert('${alert.id}')">✅ Resolve</button>
+                            ` : ''}
+                        </div>
+                    `;
+                    container.appendChild(alertDiv);
+                });
+            }
+
+            // FIXED: Alert response methods
+            silenceAlert(alertId) {
+                const alert = this.data.alerts.find(a => a.id === alertId);
+                if (alert) {
+                    alert.status = 'silenced';
+                    alert.silencedUntil = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+                    alert.reminderNextAt = alert.silencedUntil;
+                    this.saveData();
+                    this.renderAll();
+                    this.showAlert('Success', 'Alert silenced for 2 hours', 'success');
+                }
+            }
+
+            addAlertReason(alertId) {
+                const alert = this.data.alerts.find(a => a.id === alertId);
+                if (!alert) return;
+
+                const modal = this.createModal('Add Reason for Alert', `
+                    <div class="form-group">
+                        <label>Reason for ${alert.type.toUpperCase()} reading</label>
+                        <textarea id="alertReason" rows="4" placeholder="Explain why this reading is outside limits...">${alert.reason || ''}</textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="saveReason"><span class="icon">💾</span> Save Reason</button>
+                        <button class="btn btn-secondary" onclick="app.closeModal()">Cancel</button>
+                    </div>
+                `);
+                
+                document.getElementById('saveReason').addEventListener('click', () => {
+                    const reason = document.getElementById('alertReason').value;
+                    if (!reason.trim()) {
+                        this.showAlert('Error', 'Please enter a reason', 'danger');
+                        return;
+                    }
+                    
+                    alert.reason = reason;
+                    alert.status = 'reason_provided';
+                    alert.deadline = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
+                    alert.reminderNextAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+                    
+                    this.saveData();
+                    this.closeModal();
+                    this.renderAll();
+                    this.showAlert('Success', 'Reason added. You have 2 days to resolve this issue.', 'info');
+                });
+            }
+
+            resolveAlert(alertId) {
+                const alert = this.data.alerts.find(a => a.id === alertId);
+                if (alert) {
+                    alert.status = 'resolved';
+                    alert.resolvedAt = new Date().toISOString();
+                    
+                    // Move to history
+                    if (!this.data.alertHistory) this.data.alertHistory = [];
+                    this.data.alertHistory.push({...alert});
+                    
+                    // Remove from active alerts
+                    this.data.alerts = this.data.alerts.filter(a => a.id !== alertId);
+                    
+                    this.saveData();
+                    this.renderAll();
+                    this.showAlert('Success', '✅ Good working — issue resolved!', 'success');
+                }
+            }
+
+            // NEW FEATURE: Add Row (Guided) Workflow
+            startGuidedAddRow() {
+                if (this.data.tables.length === 0) {
+                    this.showAlert('No Tables', 'Please create a table first before using guided add row.', 'warning');
+                    return;
+                }
+
+                let tableOptions = '<option value="">Select Table</option>';
+                this.data.tables.forEach(table => {
+                    tableOptions += `<option value="${table.id}">${table.name} - ${table.designation}</option>`;
+                });
+
+                const modal = this.createModal('Add Row (Guided)', `
+                    <div class="form-group">
+                        <label>Select Table</label>
+                        <select id="guidedTableSelect">
+                            ${tableOptions}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="startGuidedBtn"><span class="icon">🚀</span> Start Guided Entry</button>
+                `);
+
+                document.getElementById('startGuidedBtn').addEventListener('click', () => {
+                    const tableId = document.getElementById('guidedTableSelect').value;
+                    if (!tableId) {
+                        this.showAlert('Error', 'Please select a table', 'danger');
+                        return;
+                    }
+                    this.currentGuidedTable = this.data.tables.find(t => t.id === tableId);
+                    this.currentGuidedRowIndex = 0;
+                    this.showGuidedRowEntry();
+                    this.closeModal();
+                });
+            }
+
+            showGuidedRowEntry() {
+                if (!this.currentGuidedTable) return;
+
+                // Sort rows by S.No
+                const sortedRows = [...this.currentGuidedTable.rows].sort((a, b) => a.sno - b.sno);
+                
+                if (this.currentGuidedRowIndex >= sortedRows.length) {
+                    // All rows completed, show save button
+                    const modal = this.createModal('Guided Entry Complete', `
+                        <div class="alert alert-success">
+                            <p>All rows have been entered! Click Save Report to save the completed table.</p>
+                        </div>
+                        <button class="btn btn-primary" id="saveGuidedReport"><span class="icon">💾</span> Save Report</button>
+                    `);
+
+                    document.getElementById('saveGuidedReport').addEventListener('click', () => {
+                        this.saveData();
+                        this.closeModal();
+                        this.showAlert('Success', 'Table saved successfully!', 'success');
+                        this.currentGuidedTable = null;
+                    });
+                    return;
+                }
+
+                const currentRow = sortedRows[this.currentGuidedRowIndex];
+                const param = this.data.parameters.find(p => p.id === currentRow.parameterId);
+
+                const modal = this.createModal(`Enter Reading - Row ${this.currentGuidedRowIndex + 1} of ${sortedRows.length}`, `
+                    <div class="guided-row">
+                        <div class="form-group">
+                            <label>S.No</label>
+                            <input type="text" value="${currentRow.sno}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" value="${currentRow.location}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Reading</label>
+                            <input type="number" step="0.01" id="guidedReading" placeholder="Enter reading..." autofocus>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" id="prevGuidedBtn" ${this.currentGuidedRowIndex === 0 ? 'disabled' : ''}>⬅️ Previous</button>
+                        <button class="btn btn-primary" id="nextGuidedBtn">${this.currentGuidedRowIndex === sortedRows.length - 1 ? 'Finish' : 'Next ➡️'}</button>
+                    </div>
+                `);
+
+                const readingInput = document.getElementById('guidedReading');
+                readingInput.focus();
+
+                readingInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        document.getElementById('nextGuidedBtn').click();
+                    }
+                });
+
+                document.getElementById('prevGuidedBtn').addEventListener('click', () => {
+                    if (this.currentGuidedRowIndex > 0) {
+                        this.currentGuidedRowIndex--;
+                        this.closeModal();
+                        this.showGuidedRowEntry();
+                    }
+                });
+
+                document.getElementById('nextGuidedBtn').addEventListener('click', () => {
+                    const reading = parseFloat(readingInput.value);
+                    if (isNaN(reading)) {
+                        this.showAlert('Error', 'Please enter a valid reading', 'danger');
+                        return;
+                    }
+
+                    // Update the reading
+                    const rowIndex = this.currentGuidedTable.rows.findIndex(r => 
+                        r.sno === currentRow.sno && r.location === currentRow.location
+                    );
+                    if (rowIndex !== -1) {
+                        this.currentGuidedTable.rows[rowIndex].reading = reading;
+                        this.currentGuidedTable.rows[rowIndex].timestamp = new Date().toISOString();
+                        
+                        // Check for alerts
+                        this.checkReadingLimits(this.currentGuidedTable.id, rowIndex, reading);
+                    }
+
+                    this.currentGuidedRowIndex++;
+                    this.closeModal();
+                    this.showGuidedRowEntry();
+                });
+            }
+
+            // NEW FEATURE: Search by Date
+            searchByDate() {
+                this.renderTables();
+            }
+
+            clearSearch() {
+                document.getElementById('dateSearch').value = '';
+                this.renderTables();
+            }
+
+            // NEW FEATURE: Enhanced Clear History with Confirmation
+            clearAlertHistory() {
+                const modal = this.createModal('Clear Alert History', `
+                    <div class="alert alert-warning">
+                        <p><strong>⚠️ Are you sure?</strong></p>
+                        <p>This will permanently delete all alert history entries. This action cannot be undone.</p>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" id="cancelClearHistory">Cancel</button>
+                        <button class="btn btn-danger" id="confirmClearHistory">Yes, Clear All History</button>
+                    </div>
+                `);
+
+                document.getElementById('cancelClearHistory').addEventListener('click', () => {
+                    this.closeModal();
+                });
+
+                document.getElementById('confirmClearHistory').addEventListener('click', () => {
+                    this.data.alertHistory = [];
+                    this.saveData();
+                    this.closeModal();
+                    this.showAlert('Success', 'Alert history cleared successfully!', 'success');
+                });
+            }
+
+            // NEW FEATURE: Enhanced History View with Clickable Items
+            viewAlertHistory() {
+                if (!this.data.alertHistory || this.data.alertHistory.length === 0) {
+                    this.showAlert('Alert History', 'No alert history available.', 'info');
+                    return;
+                }
+
+                let historyHTML = '<div style="max-height: 500px; overflow-y: auto;">';
+                this.data.alertHistory.forEach((alert, index) => {
+                    const param = this.data.parameters.find(p => p.id === alert.parameterId);
+                    const table = this.data.tables.find(t => t.id === alert.tableId);
+                    
+                    historyHTML += `
+                        <div class="alert alert-info" style="margin-bottom: 10px; cursor: pointer;" onclick="app.showAlertDetails(${index})">
+                            <div style="flex: 1;">
+                                <strong>${param?.name || 'Unknown'}</strong> - ${alert.type} alert<br>
+                                <small>Value: ${alert.value} | Table: ${table?.name || 'Unknown'}</small><br>
+                                <small>Raised: ${new Date(alert.raisedAt).toLocaleString()}</small><br>
+                                <small>Resolved: ${alert.resolvedAt ? new Date(alert.resolvedAt).toLocaleString() : 'N/A'}</small><br>
+                                <span class="status-badge status-resolved">RESOLVED</span>
+                            </div>
+                            <span class="icon">🔍</span>
+                        </div>
+                    `;
+                });
+                historyHTML += '</div>';
+
+                this.createModal('Alert History', historyHTML);
+            }
+
+            // NEW FEATURE: Show Alert Details
+            showAlertDetails(historyIndex) {
+                const alert = this.data.alertHistory[historyIndex];
+                const param = this.data.parameters.find(p => p.id === alert.parameterId);
+                const table = this.data.tables.find(t => t.id === alert.tableId);
+
+                const modal = this.createModal('Alert Details', `
+                    <div class="alert alert-${alert.type === 'low' ? 'warning' : 'danger'}">
+                        <h4>${param?.name || 'Unknown'} Alert</h4>
+                        <p><strong>Type:</strong> ${alert.type.toUpperCase()}</p>
+                        <p><strong>Value:</strong> ${alert.value} ${param?.unit || ''}</p>
+                        <p><strong>Table:</strong> ${table?.name || 'Unknown'}</p>
+                        <p><strong>Raised:</strong> ${new Date(alert.raisedAt).toLocaleString()}</p>
+                        <p><strong>Resolved:</strong> ${alert.resolvedAt ? new Date(alert.resolvedAt).toLocaleString() : 'N/A'}</p>
+                        ${alert.reason ? `<p><strong>Reason:</strong> ${alert.reason}</p>` : ''}
+                        ${alert.silencedUntil ? `<p><strong>Silenced Until:</strong> ${new Date(alert.silencedUntil).toLocaleString()}</p>` : ''}
+                    </div>
+                    <button class="btn btn-primary" onclick="app.closeModal()">Close</button>
+                `);
+            }
+
+            // NEW FEATURE: Flexible Weekly Report Generation
+            generateWeeklyReport() {
+                const startDate = document.getElementById('weeklyStartDate').value;
+                const duration = document.getElementById('weeklyDuration').value;
+                let endDate = document.getElementById('weeklyEndDate').value;
+
+                if (!startDate) {
+                    this.showAlert('Error', 'Please select a start date', 'danger');
+                    return;
+                }
+
+                const start = new Date(startDate);
+                let end;
+
+                if (duration === 'custom') {
+                    if (!endDate) {
+                        this.showAlert('Error', 'Please select an end date', 'danger');
+                        return;
+                    }
+                    end = new Date(endDate);
+                } else {
+                    end = new Date(start);
+                    end.setDate(end.getDate() + (parseInt(duration) * 7) - 1);
+                }
+
+                if (end < start) {
+                    this.showAlert('Error', 'End date must be after start date', 'danger');
+                    return;
+                }
+
+                this.generateCombinedReport(start, end, 'weekly');
+            }
+
+            // NEW FEATURE: Flexible Monthly Report Generation
+            generateMonthlyReport() {
+                const startMonth = document.getElementById('monthlyStartDate').value;
+                const duration = document.getElementById('monthlyDuration').value;
+                let endMonth = document.getElementById('monthlyEndDate').value;
+
+                if (!startMonth) {
+                    this.showAlert('Error', 'Please select a start month', 'danger');
+                    return;
+                }
+
+                const start = new Date(startMonth + '-01');
+                let end;
+
+                if (duration === 'custom') {
+                    if (!endMonth) {
+                        this.showAlert('Error', 'Please select an end month', 'danger');
+                        return;
+                    }
+                    end = new Date(endMonth + '-01');
+                    end.setMonth(end.getMonth() + 1);
+                    end.setDate(end.getDate() - 1);
+                } else {
+                    end = new Date(start);
+                    end.setMonth(end.getMonth() + parseInt(duration));
+                    end.setDate(end.getDate() - 1);
+                }
+
+                if (end < start) {
+                    this.showAlert('Error', 'End month must be after start month', 'danger');
+                    return;
+                }
+
+                this.generateCombinedReport(start, end, 'monthly');
+            }
+
+            // NEW FEATURE: Combined Report Generation with Averages
+            generateCombinedReport(startDate, endDate, reportType) {
+                const tablesInRange = this.data.tables.filter(table => {
+                    const tableDate = new Date(table.createdAt);
+                    return tableDate >= startDate && tableDate <= endDate;
+                });
+
+                if (tablesInRange.length === 0) {
+                    this.showAlert('No Data', `No tables found in the selected ${reportType} range.`, 'warning');
+                    return;
+                }
+
+                // Collect all readings and calculate averages
+                const locationStats = {};
+                let allRows = [];
+
+                tablesInRange.forEach(table => {
+                    table.rows.forEach(row => {
+                        if (row.reading !== null && !isNaN(row.reading)) {
+                            const param = this.data.parameters.find(p => p.id === row.parameterId);
+                            const locationKey = `${row.location}|${param?.name || 'Unknown'}`;
+                            
+                            if (!locationStats[locationKey]) {
+                                locationStats[locationKey] = {
+                                    location: row.location,
+                                    parameter: param?.name || 'Unknown',
+                                    unit: param?.unit || '',
+                                    sum: 0,
+                                    count: 0,
+                                    readings: []
+                                };
+                            }
+                            
+                            locationStats[locationKey].sum += row.reading;
+                            locationStats[locationKey].count++;
+                            locationStats[locationKey].readings.push(row.reading);
+                            
+                            // Add to combined rows for detailed report
+                            allRows.push({
+                                ...row,
+                                tableName: table.name,
+                                tableDesignation: table.designation,
+                                tableDate: table.createdAt,
+                                parameterName: param?.name || 'Unknown',
+                                unit: param?.unit || ''
+                            });
+                        }
+                    });
+                });
+
+                // Generate report HTML
+                let reportHTML = `
+                    <h4>${reportType.charAt(0).toUpperCase() + reportType.slice(1)} Report: ${startDate.toLocaleDateString()} to ${endDate.toLocaleDateString()}</h4>
+                    <p><strong>Total Tables:</strong> ${tablesInRange.length}</p>
+                    <p><strong>Total Readings:</strong> ${allRows.length}</p>
+                    
+                    <h5 style="margin-top: 20px; color: var(--primary);">Detailed Readings</h5>
+                    <div style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Table</th>
+                                    <th>Location</th>
+                                    <th>Parameter</th>
+                                    <th>Reading</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${allRows.map(row => `
+                                    <tr>
+                                        <td>${new Date(row.tableDate).toLocaleDateString()}</td>
+                                        <td>${row.tableName}</td>
+                                        <td>${row.location}</td>
+                                        <td>${row.parameterName}</td>
+                                        <td>${row.reading} ${row.unit}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h5 style="margin-top: 20px; color: var(--primary);">Location Averages</h5>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Location</th>
+                                <th>Parameter</th>
+                                <th>Count</th>
+                                <th>Sum</th>
+                                <th>Average</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.values(locationStats).map(stat => `
+                                <tr>
+                                    <td>${stat.location}</td>
+                                    <td>${stat.parameter} (${stat.unit})</td>
+                                    <td>${stat.count}</td>
+                                    <td>${stat.sum.toFixed(2)}</td>
+                                    <td><strong>${(stat.sum / stat.count).toFixed(2)}</strong></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+
+                    <div class="button-group" style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="app.exportCombinedReportCSV(${startDate.getTime()}, ${endDate.getTime()}, '${reportType}')">
+                            <span class="icon">📥</span> Export CSV
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.exportCombinedReportPDF(${startDate.getTime()}, ${endDate.getTime()}, '${reportType}')">
+                            <span class="icon">📄</span> Export PDF
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('reportResults').innerHTML = reportHTML;
+            }
+
+            // NEW FEATURE: Export Combined Report as CSV
+            exportCombinedReportCSV(startTime, endTime, reportType) {
+                const startDate = new Date(startTime);
+                const endDate = new Date(endTime);
+                
+                const tablesInRange = this.data.tables.filter(table => {
+                    const tableDate = new Date(table.createdAt);
+                    return tableDate >= startDate && tableDate <= endDate;
+                });
+
+                let csv = 'Report Type,Start Date,End Date,Location,Parameter,Unit,Count,Sum,Average\n';
+                
+                const locationStats = {};
+                tablesInRange.forEach(table => {
+                    table.rows.forEach(row => {
+                        if (row.reading !== null && !isNaN(row.reading)) {
+                            const param = this.data.parameters.find(p => p.id === row.parameterId);
+                            const locationKey = `${row.location}|${param?.name || 'Unknown'}`;
+                            
+                            if (!locationStats[locationKey]) {
+                                locationStats[locationKey] = {
+                                    location: row.location,
+                                    parameter: param?.name || 'Unknown',
+                                    unit: param?.unit || '',
+                                    sum: 0,
+                                    count: 0
+                                };
+                            }
+                            
+                            locationStats[locationKey].sum += row.reading;
+                            locationStats[locationKey].count++;
+                        }
+                    });
+                });
+
+                Object.values(locationStats).forEach(stat => {
+                    const average = stat.sum / stat.count;
+                    csv += `"${reportType}","${startDate.toLocaleDateString()}","${endDate.toLocaleDateString()}","${stat.location}","${stat.parameter}","${stat.unit}",${stat.count},${stat.sum.toFixed(2)},${average.toFixed(2)}\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${reportType}_report_${startDate.toISOString().split('T')[0]}_to_${endDate.toISOString().split('T')[0]}.csv`;
+                a.click();
+                
+                this.showAlert('Success', 'CSV exported successfully!', 'success');
+            }
+
+            // NEW FEATURE: Export Combined Report as PDF
+            async exportCombinedReportPDF(startTime, endTime, reportType) {
+                const startDate = new Date(startTime);
+                const endDate = new Date(endTime);
+                
+                const tablesInRange = this.data.tables.filter(table => {
+                    const tableDate = new Date(table.createdAt);
+                    return tableDate >= startDate && tableDate <= endDate;
+                });
+
+                const locationStats = {};
+                tablesInRange.forEach(table => {
+                    table.rows.forEach(row => {
+                        if (row.reading !== null && !isNaN(row.reading)) {
+                            const param = this.data.parameters.find(p => p.id === row.parameterId);
+                            const locationKey = `${row.location}|${param?.name || 'Unknown'}`;
+                            
+                            if (!locationStats[locationKey]) {
+                                locationStats[locationKey] = {
+                                    location: row.location,
+                                    parameter: param?.name || 'Unknown',
+                                    unit: param?.unit || '',
+                                    sum: 0,
+                                    count: 0
+                                };
+                            }
+                            
+                            locationStats[locationKey].sum += row.reading;
+                            locationStats[locationKey].count++;
+                        }
+                    });
+                });
+
+                let pdfHTML = `
+                    <div style="font-family: Arial, sans-serif; padding: 20mm; max-width: 210mm; background: white;">
+                        <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #10b981; padding-bottom: 15px;">
+                            <h1 style="margin: 0; font-size: 24px; color: #10b981;">Daily Log Book - ${reportType.charAt(0).toUpperCase() + reportType.slice(1)} Report</h1>
+                            <p style="margin: 5px 0; font-size: 16px;"><strong>Period:</strong> ${startDate.toLocaleDateString()} to ${endDate.toLocaleDateString()}</p>
+                            <p style="margin: 5px 0; font-size: 14px;">Generated: ${new Date().toLocaleString()}</p>
+                        </div>
+                        
+                        <h3 style="color: #10b981; margin: 20px 0 10px;">Summary</h3>
+                        <p><strong>Total Tables:</strong> ${tablesInRange.length}</p>
+                        <p><strong>Total Readings:</strong> ${Object.values(locationStats).reduce((sum, stat) => sum + stat.count, 0)}</p>
+                        
+                        <h3 style="color: #10b981; margin: 20px 0 10px;">Location Averages</h3>
+                        <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+                            <thead>
+                                <tr style="background: #10b981; color: white;">
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: left;">Location</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: left;">Parameter</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: center;">Count</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: center;">Sum</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: center;">Average</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${Object.values(locationStats).map(stat => {
+                                    const average = stat.sum / stat.count;
+                                    return `
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 8px;">${stat.location}</td>
+                                            <td style="border: 1px solid #000; padding: 8px;">${stat.parameter} (${stat.unit})</td>
+                                            <td style="border: 1px solid #000; padding: 8px; text-align: center;">${stat.count}</td>
+                                            <td style="border: 1px solid #000; padding: 8px; text-align: center;">${stat.sum.toFixed(2)}</td>
+                                            <td style="border: 1px solid #000; padding: 8px; text-align: center; font-weight: bold;">${average.toFixed(2)}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = pdfHTML;
+                tempDiv.style.position = 'absolute';
+                tempDiv.style.left = '-9999px';
+                document.body.appendChild(tempDiv);
+
+                try {
+                    const canvas = await html2canvas(tempDiv, {
+                        scale: 2,
+                        logging: false,
+                        backgroundColor: '#ffffff'
+                    });
+                    
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    const imgData = canvas.toDataURL('image/png');
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                    
+                    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                    pdf.save(`${reportType}_report_${startDate.toISOString().split('T')[0]}_to_${endDate.toISOString().split('T')[0]}.pdf`);
+                    
+                    document.body.removeChild(tempDiv);
+                    this.showAlert('Success', 'PDF downloaded successfully!', 'success');
+                } catch (error) {
+                    document.body.removeChild(tempDiv);
+                    this.showAlert('Error', 'Failed to generate PDF: ' + error.message, 'danger');
+                }
+            }
+
+            // UPDATED FEATURE: Use selected report date for Print/Download
+            generatePrintHTML(table) {
+                // Use the table's stored date/time, not current system date
+                const tableDate = new Date(table.createdAt);
+                const timeString = tableDate.toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+                const dateString = tableDate.toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                }).toUpperCase();
+
+                return `
+                    <div style="font-family: Arial, sans-serif; padding: 20mm; max-width: 210mm; background: white;">
+                        <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #10b981; padding-bottom: 15px;">
+                            <h1 style="margin: 0; font-size: 24px; color: #10b981;">Daily Log Book</h1>
+                            <p style="margin: 5px 0; font-size: 16px;"><strong>${table.name}</strong></p>
+                            <p style="margin: 5px 0; font-size: 14px;">Designation: ${table.designation}</p>
+                            <p style="margin: 5px 0; font-size: 14px;">Date: ${dateString} | Time: ${timeString}</p>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                            <thead>
+                                <tr style="background: #10b981; color: white;">
+                                    <th style="border: 1px solid #000; padding: 10px; text-align: center; color: #000; font-weight: bold;">S.No</th>
+                                    <th style="border: 1px solid #000; padding: 10px; text-align: center; color: #000; font-weight: bold;">Location</th>
+                                    <th style="border: 1px solid #000; padding: 10px; text-align: center; color: #000; font-weight: bold;">Reading</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${table.rows.map(row => {
+                                    const param = this.data.parameters.find(p => p.id === row.parameterId);
+                                    return `<tr>
+                                        <td style="border: 1px solid #000; padding: 10px; text-align: center;">${row.sno}</td>
+                                        <td style="border: 1px solid #000; padding: 10px; text-align: center;">${row.location}</td>
+                                        <td style="border: 1px solid #000; padding: 10px; text-align: center;">${row.reading || '-'}</td>
+                                    </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                            <div style="width: 45%;">
+                                <p style="margin: 0; font-weight: bold;">Operator: _______________________</p>
+                            </div>
+                            <div style="width: 45%; text-align: right;">
+                                <p style="margin: 0; font-weight: bold;">In-Charge: _______________________</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Rest of the existing methods remain unchanged...
+            showAddParameterModal(editParam = null) {
+                const isEdit = editParam !== null;
+                const modal = this.createModal(isEdit ? 'Edit Parameter' : 'Add Parameter', `
+                    <div class="form-group">
+                        <label>Parameter Name</label>
+                        <input type="text" id="paramName" placeholder="e.g., MMF Pump Inlet Pressure" value="${isEdit ? editParam.name : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <input type="text" id="paramUnit" placeholder="e.g., bar" value="${isEdit ? editParam.unit : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Low Limit</label>
+                        <input type="number" step="0.01" id="paramLowLimit" value="${isEdit ? editParam.lowLimit : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>High Limit</label>
+                        <input type="number" step="0.01" id="paramHighLimit" value="${isEdit ? editParam.highLimit : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Low Limit Message</label>
+                        <input type="text" id="paramLowMsg" placeholder="e.g., Pressure too low" value="${isEdit ? editParam.lowMessage : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>High Limit Message</label>
+                        <input type="text" id="paramHighMsg" placeholder="e.g., Pressure too high" value="${isEdit ? editParam.highMessage : ''}">
+                    </div>
+                    <button class="btn btn-primary" id="saveParam"><span class="icon">💾</span> ${isEdit ? 'Update' : 'Save'} Parameter</button>
+                `);
+                
+                document.getElementById('saveParam').addEventListener('click', () => {
+                    const param = {
+                        id: isEdit ? editParam.id : 'p' + Date.now(),
+                        name: document.getElementById('paramName').value,
+                        unit: document.getElementById('paramUnit').value,
+                        lowLimit: parseFloat(document.getElementById('paramLowLimit').value),
+                        highLimit: parseFloat(document.getElementById('paramHighLimit').value),
+                        lowMessage: document.getElementById('paramLowMsg').value,
+                        highMessage: document.getElementById('paramHighMsg').value
+                    };
+                    
+                    if (isEdit) {
+                        const idx = this.data.parameters.findIndex(p => p.id === editParam.id);
+                        this.data.parameters[idx] = param;
+                    } else {
+                        this.data.parameters.push(param);
+                    }
+                    
+                    this.saveData();
+                    this.closeModal();
+                    this.renderAll();
+                    this.showAlert('Success', `Parameter ${isEdit ? 'updated' : 'added'} successfully!`, 'success');
+                });
+            }
+
+            editParameter(paramId) {
+                const param = this.data.parameters.find(p => p.id === paramId);
+                if (param) {
+                    this.showAddParameterModal(param);
+                }
+            }
+
+            showCreateTableModal() {
+                const modal = this.createModal('Create New Table', `
+                    <div class="form-group">
+                        <label>Reading Taken By</label>
+                        <input type="text" id="tableName" placeholder="e.g., John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <input type="text" id="tableDesignation" placeholder="e.g., Shift A">
+                    </div>
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="datetime-local" id="tableDateTime" value="${new Date().toISOString().slice(0, 16)}">
+                    </div>
+                    <button class="btn btn-primary" id="saveTable"><span class="icon">💾</span> Create Table</button>
+                `);
+                
+                document.getElementById('saveTable').addEventListener('click', () => {
+                    const table = {
+                        id: 't' + Date.now(),
+                        name: document.getElementById('tableName').value,
+                        designation: document.getElementById('tableDesignation').value,
+                        createdAt: document.getElementById('tableDateTime').value || new Date().toISOString(),
+                        rows: []
+                    };
+                    
+                    this.data.tables.push(table);
+                    this.saveData();
+                    this.closeModal();
+                    this.renderAll();
+                    this.showAlert('Success', 'Table created successfully!', 'success');
+                });
+            }
+
+            editTableDetails(tableId) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                if (!table) return;
+
+                const modal = this.createModal('Edit Table Details', `
+                    <div class="form-group">
+                        <label>Reading Taken By</label>
+                        <input type="text" id="tableName" value="${table.name}">
+                    </div>
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <input type="text" id="tableDesignation" value="${table.designation}">
+                    </div>
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="datetime-local" id="tableDateTime" value="${table.createdAt.slice(0, 16)}">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="updateTable"><span class="icon">💾</span> Update Table</button>
+                        <button class="btn btn-secondary" onclick="app.editTableReadings('${table.id}')">
+                            <span class="icon">✏️</span> Edit Readings
+                        </button>
+                    </div>
+                `);
+                
+                document.getElementById('updateTable').addEventListener('click', () => {
+                    table.name = document.getElementById('tableName').value;
+                    table.designation = document.getElementById('tableDesignation').value;
+                    table.createdAt = document.getElementById('tableDateTime').value || new Date().toISOString();
+                    this.saveData();
+                    this.closeModal();
+                    this.renderAll();
+                    this.showAlert('Success', 'Table updated successfully!', 'success');
+                });
+            }
+
+            viewTable(tableId) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                if (!table) return;
+                
+                let tableHTML = `
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="addRowBtn"><span class="icon">➕</span> Add Row</button>
+                        <button class="btn btn-secondary" onclick="app.editTableReadings('${table.id}')">
+                            <span class="icon">✏️</span> Edit Readings
+                        </button>
+                    </div>
+                    <div style="overflow-x: auto; margin-top: 20px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Location</th>
+                                    ${this.data.parameters.map(p => `<th>${p.name}</th>`).join('')}
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableRowsBody">
+                                ${table.rows.map((row, idx) => this.renderTableRow(table, row, idx)).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                const modal = this.createModal(`${table.name} - ${table.designation}`, tableHTML);
+                
+                document.getElementById('addRowBtn').addEventListener('click', () => {
+                    this.showAddRowModal(tableId);
+                });
+            }
+
+            renderTableRow(table, row, idx) {
+                return `
+                    <tr>
+                        <td>${row.sno}</td>
+                        <td>${row.location}</td>
+                        ${this.data.parameters.map(p => {
+                            if (p.id === row.parameterId) {
+                                return `<td>
+                                    <input type="number" class="reading-input" value="${row.reading || ''}" 
+                                           onchange="app.updateReading('${table.id}', ${idx}, this.value)">
+                                </td>`;
+                            }
+                            return '<td>-</td>';
+                        }).join('')}
+                        <td>
+                            <button class="btn btn-small btn-danger" onclick="app.deleteRow('${table.id}', ${idx})">
+                                <span class="icon">🗑️</span> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            showAddRowModal(tableId) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                const modal = this.createModal('Add Row', `
+                    <div class="form-group">
+                        <label>Serial Number</label>
+                        <input type="number" id="rowSno" value="${table.rows.length + 1}">
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="rowLocation" placeholder="e.g., MMF Pump" list="savedLocations">
+                        <datalist id="savedLocations">
+                            ${this.data.savedLocations.map(loc => `<option value="${loc}">`).join('')}
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Parameter</label>
+                        <select id="rowParameter">
+                            <option value="">Select Parameter</option>
+                            ${this.data.parameters.map(p => `<option value="${p.id}">${p.name} (${p.unit})</option>`).join('')}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="saveRow"><span class="icon">💾</span> Add Row</button>
+                `);
+                
+                const locationInput = document.getElementById('rowLocation');
+                const parameterSelect = document.getElementById('rowParameter');
+                
+                locationInput.addEventListener('change', () => {
+                    const location = locationInput.value.trim();
+                    if (location) {
+                        const matchingParam = this.data.parameters.find(p => 
+                            location.toLowerCase().includes(p.name.toLowerCase()) || 
+                            p.name.toLowerCase().includes(location.toLowerCase())
+                        );
+                        
+                        if (matchingParam) {
+                            parameterSelect.value = matchingParam.id;
+                        }
+                    }
+                });
+                
+                document.getElementById('saveRow').addEventListener('click', () => {
+                    const location = document.getElementById('rowLocation').value;
+                    const parameterId = document.getElementById('rowParameter').value;
+                    const param = this.data.parameters.find(p => p.id === parameterId);
+                    
+                    const locationWithUnit = param ? `${location} (${param.unit})` : location;
+                    
+                    const row = {
+                        sno: parseInt(document.getElementById('rowSno').value),
+                        parameterId: parameterId,
+                        location: locationWithUnit,
+                        reading: null,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    if (location && !this.data.savedLocations.includes(location)) {
+                        this.data.savedLocations.push(location);
+                    }
+                    
+                    table.rows.push(row);
+                    this.saveData();
+                    this.closeModal();
+                    this.viewTable(tableId);
+                    this.showAlert('Success', 'Row added successfully!', 'success');
+                });
+            }
+
+            updateReading(tableId, rowIdx, value) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                const row = table.rows[rowIdx];
+                row.reading = parseFloat(value);
+                row.timestamp = new Date().toISOString();
+                
+                this.checkReadingLimits(tableId, rowIdx, parseFloat(value));
+                this.saveData();
+            }
+
+            checkReadingLimits(tableId, rowIdx, value) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                const row = table.rows[rowIdx];
+                const param = this.data.parameters.find(p => p.id === row.parameterId);
+                
+                if (!param || isNaN(value)) return;
+                
+                let alertType = null;
+                let message = '';
+                
+                if (value < param.lowLimit) {
+                    alertType = 'low';
+                    message = param.lowMessage;
+                } else if (value > param.highLimit) {
+                    alertType = 'high';
+                    message = param.highMessage;
+                }
+                
+                if (alertType) {
+                    const alert = {
+                        id: 'a' + Date.now(),
+                        parameterId: param.id,
+                        tableId: tableId,
+                        rowIndex: rowIdx,
+                        value: value,
+                        type: alertType,
+                        raisedAt: new Date().toISOString(),
+                        status: 'open',
+                        silencedUntil: null,
+                        reason: null,
+                        reminderNextAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString()
+                    };
+                    
+                    this.data.alerts.push(alert);
+                    this.showAlertNotification(alert, param, message);
+                    this.saveData();
+                }
+            }
+
+            showAlertNotification(alert, param, message) {
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.innerHTML = `
+                    <h3 style="color: var(--danger); margin-bottom: 10px;">⚠️ Alert: ${alert.type.toUpperCase()}</h3>
+                    <p><strong>Parameter:</strong> ${param.name}</p>
+                    <p><strong>Value:</strong> ${alert.value}</p>
+                    <p><strong>Limit:</strong> ${alert.type === 'low' ? param.lowLimit : param.highLimit} ${param.unit}</p>
+                    <p style="margin-top: 10px; padding: 10px; background: #fef3c7; border-radius: 6px; font-size: 13px;">${message}</p>
+                    <div class="button-group" style="margin-top: 15px;">
+                        <button class="btn btn-small btn-secondary" onclick="app.silenceAlert('${alert.id}'); this.closest('.notification').remove();">🔕 Silence</button>
+                        <button class="btn btn-small btn-primary" onclick="app.addAlertReason('${alert.id}'); this.closest('.notification').remove();">✍️ Reason</button>
+                        <button class="btn btn-small btn-primary" onclick="app.resolveAlert('${alert.id}'); this.closest('.notification').remove();">✅ Resolve</button>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 12000);
+            }
+
+            deleteParameter(paramId) {
+                if (confirm('Delete this parameter? This will affect all tables using it.')) {
+                    this.data.parameters = this.data.parameters.filter(p => p.id !== paramId);
+                    this.saveData();
+                    this.renderAll();
+                    this.showAlert('Success', 'Parameter deleted successfully!', 'success');
+                }
+            }
+
+            deleteTable(tableId) {
+                if (confirm('Delete this table and all its data? This cannot be undone.')) {
+                    this.data.tables = this.data.tables.filter(t => t.id !== tableId);
+                    this.saveData();
+                    this.renderAll();
+                    this.showAlert('Success', 'Table deleted successfully!', 'success');
+                }
+            }
+
+            deleteRow(tableId, rowIdx) {
+                if (confirm('Delete this row?')) {
+                    const table = this.data.tables.find(t => t.id === tableId);
+                    table.rows.splice(rowIdx, 1);
+                    this.saveData();
+                    this.viewTable(tableId);
+                    this.showAlert('Success', 'Row deleted successfully!', 'success');
+                }
+            }
+
+            exportTableCSV(tableId) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                if (!table) return;
+                
+                let csv = 'Table Name,Designation,S.No,Location,Parameter,Unit,Reading\n';
+                
+                table.rows.forEach(row => {
+                    const param = this.data.parameters.find(p => p.id === row.parameterId);
+                    csv += `"${table.name}","${table.designation}",${row.sno},"${row.location}","${param?.name || ''}","${param?.unit || ''}",${row.reading || ''}\n`;
+                });
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${table.name.replace(/\s+/g, '_')}_${Date.now()}.csv`;
+                a.click();
+                this.showAlert('Success', 'CSV exported successfully!', 'success');
+            }
+
+            async downloadPDF(tableId) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                if (!table) return;
+
+                const printContent = this.generatePrintHTML(table);
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = printContent;
+                tempDiv.style.position = 'absolute';
+                tempDiv.style.left = '-9999px';
+                document.body.appendChild(tempDiv);
+
+                try {
+                    const canvas = await html2canvas(tempDiv, {
+                        scale: 2,
+                        logging: false,
+                        backgroundColor: '#ffffff'
+                    });
+                    
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    const imgData = canvas.toDataURL('image/png');
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                    
+                    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                    pdf.save(`${table.name.replace(/\s+/g, '_')}_${Date.now()}.pdf`);
+                    
+                    document.body.removeChild(tempDiv);
+                    this.showAlert('Success', 'PDF downloaded successfully!', 'success');
+                } catch (error) {
+                    document.body.removeChild(tempDiv);
+                    this.showAlert('Error', 'Failed to generate PDF: ' + error.message, 'danger');
+                }
+            }
+
+            printTable(tableId) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                if (!table) return;
+                
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Daily Log Book</title>
+                        <style>
+                            @page { size: A4 portrait; margin: 20mm; }
+                            body { font-family: Arial, sans-serif; font-size: 12px; margin: 0; padding: 0; }
+                            .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #10b981; padding-bottom: 15px; }
+                            .header h1 { margin: 0; font-size: 24px; color: #10b981; }
+                            .header p { margin: 5px 0; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { border: 1px solid #000; padding: 10px; text-align: center; }
+                            th { background: #10b981; color: white; font-weight: bold; }
+                            .signatures { margin-top: 50px; display: flex; justify-content: space-between; }
+                            .signature { width: 45%; }
+                            .signature p { margin: 0; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        ${this.generatePrintHTML(table)}
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                setTimeout(() => {
+                    printWindow.print();
+                }, 300);
+            }
+
+            startReminderTimer() {
+                this.reminderInterval = setInterval(() => {
+                    this.checkReminders();
+                }, 60000);
+            }
+
+            checkReminders() {
+                const now = new Date();
+                this.data.alerts.forEach(alert => {
+                    if (alert.status === 'resolved') return;
+                    
+                    const reminderTime = new Date(alert.reminderNextAt);
+                    if (now >= reminderTime) {
+                        if (alert.status === 'open' || alert.status === 'silenced') {
+                            const param = this.data.parameters.find(p => p.id === alert.parameterId);
+                            if (param) {
+                                this.showAlertNotification(alert, param, 
+                                    alert.type === 'low' ? param.lowMessage : param.highMessage);
+                            }
+                            alert.reminderNextAt = new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString();
+                        } else if (alert.status === 'reason_provided') {
+                            const param = this.data.parameters.find(p => p.id === alert.parameterId);
+                            if (param) {
+                                const daysLeft = Math.ceil((new Date(alert.deadline) - now) / (1000 * 60 * 60 * 24));
+                                this.showAlert('Reminder', 
+                                    `Alert for ${param.name} still not resolved. ${daysLeft > 0 ? daysLeft + ' days left' : 'DEADLINE PASSED'}`, 
+                                    daysLeft > 0 ? 'warning' : 'danger');
+                            }
+                            alert.reminderNextAt = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
+                        }
+                        this.saveData();
+                    }
+                });
+            }
+
+            checkOverdueAlerts() {
+                const now = new Date();
+                let overdueCount = 0;
+                
+                this.data.alerts.forEach(alert => {
+                    if (alert.status !== 'resolved' && new Date(alert.reminderNextAt) < now) {
+                        overdueCount++;
+                    }
+                });
+                
+                if (overdueCount > 0) {
+                    this.showAlert('Overdue Alerts', 
+                        `You have ${overdueCount} overdue alert(s). Please check the Alerts tab.`, 
+                        'warning');
+                }
+            }
+
+            showHelp() {
+                const modal = this.createModal('Help & Instructions', `
+                    <h3 style="color: var(--primary); margin-bottom: 10px;">📖 Getting Started</h3>
+                    <ol style="line-height: 2.2; padding-left: 20px;">
+                        <li><strong>Choose Folder:</strong> Select a local folder where data will be stored.</li>
+                        <li><strong>Add Parameters:</strong> Define parameters (e.g., pressure, temperature) with limits.</li>
+                        <li><strong>Create Tables:</strong> Create tables for different shifts or purposes.</li>
+                        <li><strong>Add Rows:</strong> Add rows with location and parameter information.</li>
+                        <li><strong>Enter Readings:</strong> Input one reading per location. Alerts trigger if outside limits.</li>
+                    </ol>
+                    
+                    <h3 style="color: var(--primary); margin: 20px 0 10px;">🎯 New Features</h3>
+                    <ul style="line-height: 2.2; padding-left: 20px;">
+                        <li><strong>Manual Date/Time:</strong> Set custom date and time for reports</li>
+                        <li><strong>Improved PDF/Print:</strong> Consistent formatting between PDF and print views</li>
+                        <li><strong>Units with Locations:</strong> Units now appear next to location names</li>
+                        <li><strong>Reading Taken By:</strong> Table name field renamed for clarity</li>
+                        <li><strong>Auto-Select Parameter:</strong> Parameters automatically load based on location</li>
+                        <li><strong>Guided Add Row:</strong> Step-by-step workflow for entering readings</li>
+                        <li><strong>Search by Date:</strong> Filter tables by creation date</li>
+                        <li><strong>Enhanced History:</strong> Clickable alert history with full details</li>
+                        <li><strong>Flexible Weekly/Monthly Reports:</strong> Generate reports for any date range with averages</li>
+                        <li><strong>Edit Saved Reports:</strong> Modify existing readings with audit trail</li>
+                    </ul>
+                    
+                    <h3 style="color: var(--primary); margin: 20px 0 10px;">📈 Enhanced Reports</h3>
+                    <ul style="line-height: 2.2; padding-left: 20px;">
+                        <li><strong>Flexible Date Ranges:</strong> Generate reports for any number of weeks/months</li>
+                        <li><strong>Combined Reports:</strong> View all readings from selected period in one report</li>
+                        <li><strong>Location Averages:</strong> See count, sum, and average for each location</li>
+                        <li><strong>Export Options:</strong> Download combined reports as PDF or CSV</li>
+                        <li><strong>Report Date Preservation:</strong> Print/PDF uses the report's original date, not current date</li>
+                    </ul>
+                    
+                    <div class="alert alert-warning" style="margin-top: 20px;">
+                        <p><strong>⚠️ Browser Must Stay Open:</strong> Timed reminders only work while this browser tab is open. Overdue reminders will show when you reopen.</p>
+                    </div>
+                    
+                    <div class="alert alert-info" style="margin-top: 15px;">
+                        <p><strong>ℹ️ Browser Support:</strong> Works best in Chrome, Edge, and Brave. Firefox and Safari users should use Export/Import JSON.</p>
+                    </div>
+                    
+                    <h3 style="color: var(--primary); margin: 20px 0 10px;">💾 Data Portability</h3>
+                    <p>Your data is stored in <code style="background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">logbook.json</code> in your chosen folder. Copy this folder to another PC and use "Choose Folder" to access your data.</p>
+                `);
+            }
+
+            showAlert(title, message, type = 'info') {
+                const modal = this.createModal(title, `
+                    <div class="alert alert-${type}">
+                        <p style="margin: 0;">${message}</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="app.closeModal()" style="margin-top: 15px;">OK</button>
+                `);
+            }
+
+            createModal(title, content) {
+                const existing = document.getElementById('modalContainer');
+                existing.innerHTML = `
+                    <div class="modal active">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title">${title}</h2>
+                                <button class="close-btn" onclick="app.closeModal()">×</button>
+                            </div>
+                            ${content}
+                        </div>
+                    </div>
+                `;
+                return existing;
+            }
+
+            closeModal() {
+                document.getElementById('modalContainer').innerHTML = '';
+            }
+
+            // FIXED: Add missing method for editing table readings
+            editTableReadings(tableId) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                if (!table) return;
+
+                let editHTML = `
+                    <div style="overflow-x: auto; margin-top: 20px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Location</th>
+                                    <th>Parameter</th>
+                                    <th>Reading</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${table.rows.map((row, idx) => {
+                                    const param = this.data.parameters.find(p => p.id === row.parameterId);
+                                    return `
+                                        <tr>
+                                            <td>${row.sno}</td>
+                                            <td>${row.location}</td>
+                                            <td>${param?.name || 'Unknown'} (${param?.unit || ''})</td>
+                                            <td>
+                                                <input type="number" class="reading-input" value="${row.reading || ''}" 
+                                                       onchange="app.updateReadingWithAudit('${table.id}', ${idx}, this.value)">
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-small btn-danger" onclick="app.deleteRow('${table.id}', ${idx})">
+                                                    <span class="icon">🗑️</span> Delete
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="button-group" style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="app.saveTableEdits('${table.id}')">
+                            <span class="icon">💾</span> Save Changes
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.closeModal()">Cancel</button>
+                    </div>
+                `;
+
+                const modal = this.createModal(`Edit Table: ${table.name}`, editHTML);
+            }
+
+            updateReadingWithAudit(tableId, rowIdx, value) {
+                const table = this.data.tables.find(t => t.id === tableId);
+                const row = table.rows[rowIdx];
+                const oldValue = row.reading;
+                row.reading = parseFloat(value);
+                row.timestamp = new Date().toISOString();
+                
+                // Add audit entry
+                if (!table.audit) table.audit = [];
+                table.audit.push({
+                    action: 'edit_reading',
+                    rowIndex: rowIdx,
+                    oldValue: oldValue,
+                    newValue: row.reading,
+                    editedBy: 'User',
+                    editedAt: new Date().toISOString()
+                });
+                
+                this.checkReadingLimits(tableId, rowIdx, parseFloat(value));
+            }
+
+            saveTableEdits(tableId) {
+                this.saveData();
+                this.closeModal();
+                this.showAlert('Success', 'Table edits saved successfully!', 'success');
+            }
+        }
+
+        const app = new LogBookApp();
+    </script>
+</body>
+</html>
